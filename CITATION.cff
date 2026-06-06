@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: "DhyutimaanCV: An autoresearch skill bundle for computer vision research"
+message: "If you use DhyutimaanCV in your research, please cite it as below."
+type: software
+version: 0.1.0
+date-released: 2026-06-06
+license: MIT
+repository-code: "https://github.com/DhyutiLABS/DhyutimaanCV"
+keywords:
+  - autoresearch
+  - claude-skills
+  - computer-vision
+  - gaussian-splatting
+  - 3d-reconstruction
+  - neural-radiance-fields
+  - physical-ai
+  - world-models
+abstract: >
+  DhyutimaanCV is a four-skill Claude Skills bundle that turns a large language
+  model into a structured research collaborator across three computer vision
+  subdomains: 3D Gaussian Splatting, 3D scene reconstruction from 2D images, and
+  Physical AI / world models. The pipeline enforces falsifiable hypotheses,
+  pinned evaluation protocols, baseline-aware comparisons, and adversarial
+  analysis of training outputs.
+authors:
+  - given-names: "<FILL_IN>"
+    family-names: "<FILL_IN>"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "<FILL_IN>"
+# identifiers:
+#   - type: doi
+#     value: 10.5281/zenodo.XXXXXXX
+#     description: "Concept DOI for the DhyutimaanCV bundle (all versions)."

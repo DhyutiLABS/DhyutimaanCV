@@ -1,0 +1,145 @@
+{
+  "spec_path": "problem-spec.md",
+  "subdomain": "GS",
+  "task": "novel_view_synthesis",
+  "dataset": "mip_nerf_360",
+  "split": "standard_1in8_holdout_outdoor",
+  "scenes_evaluated": ["bicycle", "garden", "stump", "flowers", "treehill"],
+
+  "metrics_per_view": [
+    {"view_id": "bicycle_0008", "psnr": 25.92, "ssim": 0.741, "lpips_alex": 0.213},
+    {"view_id": "bicycle_0016", "psnr": 25.41, "ssim": 0.733, "lpips_alex": 0.227},
+    {"view_id": "garden_0008",  "psnr": 27.84, "ssim": 0.812, "lpips_alex": 0.158},
+    {"view_id": "garden_0016",  "psnr": 27.21, "ssim": 0.805, "lpips_alex": 0.164},
+    {"view_id": "stump_0008",   "psnr": 26.31, "ssim": 0.762, "lpips_alex": 0.198},
+    {"view_id": "flowers_0008", "psnr": 24.18, "ssim": 0.698, "lpips_alex": 0.241},
+    {"view_id": "treehill_0008","psnr": 23.41, "ssim": 0.671, "lpips_alex": 0.262}
+  ],
+
+  "metrics_per_scene": {
+    "bicycle":  {"psnr_mean": 25.68, "ssim_mean": 0.738, "lpips_alex_mean": 0.221, "n_views": 24},
+    "garden":   {"psnr_mean": 27.51, "ssim_mean": 0.809, "lpips_alex_mean": 0.161, "n_views": 24},
+    "stump":    {"psnr_mean": 26.28, "ssim_mean": 0.763, "lpips_alex_mean": 0.196, "n_views": 22},
+    "flowers":  {"psnr_mean": 24.31, "ssim_mean": 0.701, "lpips_alex_mean": 0.238, "n_views": 21},
+    "treehill": {"psnr_mean": 23.55, "ssim_mean": 0.674, "lpips_alex_mean": 0.259, "n_views": 21}
+  },
+
+  "metrics_aggregate": {
+    "psnr_mean": 25.47,
+    "psnr_std":  1.42,
+    "psnr_min":  23.41,
+    "psnr_max":  27.84,
+    "ssim_mean": 0.737,
+    "lpips_alex_mean": 0.215
+  },
+
+  "diagnostics": {
+    "train_view_psnr_mean": 28.12,
+    "train_test_psnr_gap": 2.65,
+    "n_gaussians_final_mean": 2840000,
+    "n_gaussians_final_max": 3210000,
+    "render_fps_at_eval_resolution": 134,
+    "wallclock_per_scene_minutes": 42
+  },
+
+  "baseline_comparisons": [
+    {
+      "baseline": "vanilla_3dgs",
+      "source": "matched_run",
+      "config_path": "configs/baselines/vanilla_3dgs.yaml",
+      "metrics_aggregate": {
+        "psnr_mean": 24.81,
+        "psnr_std": 1.71,
+        "ssim_mean": 0.721,
+        "lpips_alex_mean": 0.231
+      },
+      "metrics_per_scene": {
+        "bicycle":  {"psnr_mean": 24.92},
+        "garden":   {"psnr_mean": 27.21},
+        "stump":    {"psnr_mean": 25.91},
+        "flowers":  {"psnr_mean": 23.42},
+        "treehill": {"psnr_mean": 22.58}
+      },
+      "diagnostics": {
+        "n_gaussians_final_mean": 2710000,
+        "train_test_psnr_gap": 3.41
+      }
+    }
+  ],
+
+  "hypothesis_verdicts": [
+    {
+      "id": "H1",
+      "statement": "Mip-Splatting improves mean PSNR across 5 outdoor scenes by >= 0.5 dB vs vanilla 3DGS",
+      "measured": 0.66,
+      "threshold": 0.5,
+      "direction": ">=",
+      "verdict": "confirmed",
+      "notes": "Single seed; multi-seed needed before treating margin as definitive."
+    },
+    {
+      "id": "H2",
+      "statement": "Mip-Splatting reduces per-view PSNR std by >= 15% vs vanilla 3DGS",
+      "measured": 0.170,
+      "threshold": 0.15,
+      "direction": ">=",
+      "verdict": "confirmed",
+      "notes": "1.71 -> 1.42 dB std; consistent with aliasing-reduction claim."
+    },
+    {
+      "id": "H3",
+      "statement": "Improvement direction holds in all 5 scenes (no scene worse by >0.2 dB)",
+      "measured": "all positive",
+      "threshold": "no scene worse by 0.2 dB",
+      "direction": "per-scene",
+      "verdict": "confirmed",
+      "notes": "Per-scene deltas: bicycle +0.76, garden +0.30, stump +0.37, flowers +0.89, treehill +0.97."
+    },
+    {
+      "id": "H4",
+      "statement": "Final gaussian count within 20% of vanilla 3DGS",
+      "measured": 0.048,
+      "threshold": 0.20,
+      "direction": "<=",
+      "verdict": "confirmed",
+      "notes": "+4.8% gaussian count; improvement is not from spending more capacity."
+    }
+  ],
+
+  "success_criteria_met": true,
+
+  "failure_modes_checked": [
+    {
+      "name": "train_test_psnr_gap",
+      "detected": false,
+      "evidence": "Gap = 2.65 dB, under the 3 dB threshold; vanilla baseline's gap is 3.41 dB (worse)."
+    },
+    {
+      "name": "floaters_outside_aabb",
+      "detected": false,
+      "evidence": "<0.1% of gaussians with center outside scene AABB in all scenes."
+    },
+    {
+      "name": "per_scene_variance_hides_bad_scene",
+      "detected": false,
+      "evidence": "H3 confirmed; no scene with negative delta."
+    },
+    {
+      "name": "aliasing_failure_under_zoom",
+      "detected": "unknown",
+      "evidence": "4x-zoom qualitative inspection not run in this batch; flagged for follow-up."
+    },
+    {
+      "name": "gaussian_count_blowup",
+      "detected": false,
+      "evidence": "Max 3.21M gaussians (treehill); below 5M threshold."
+    }
+  ],
+
+  "limitations_noted": [
+    "Single seed; PSNR margin of 0.66 dB is above typical noise but multi-seed variance not measured.",
+    "Outdoor only; indoor scenes not evaluated.",
+    "COLMAP poses shared between train and test (standard protocol, but a known confound).",
+    "Qualitative 4x-zoom aliasing check deferred."
+  ]
+}
